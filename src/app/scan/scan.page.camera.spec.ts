@@ -10,6 +10,12 @@ const B = '9780306406157';
 describe('ScanPage (camera, doorlopend)', () => {
   let onCode: ((raw: string) => void) | null;
   let startCalls: number;
+
+  /** Een stabiele cameralezing: de detector ziet een boek in beeld meerdere keren. */
+  function read(code: string): void {
+    onCode!(code);
+    onCode!(code);
+  }
   let stopCalls: number;
   let handled: string[];
   let active: number;
@@ -90,9 +96,9 @@ describe('ScanPage (camera, doorlopend)', () => {
 
   it('houdt de camera aan en toont het laatst gescande boek met een sessieteller', async () => {
     const fixture = await setup({ supported: true });
-    onCode!(A);
+    read(A);
     await settle(fixture);
-    onCode!(B);
+    read(B);
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
     expect(handled).toEqual([A, B]);
@@ -106,8 +112,8 @@ describe('ScanPage (camera, doorlopend)', () => {
     const fixture = await setup({ supported: true });
     let release!: () => void;
     gate = new Promise<void>((r) => (release = r));
-    onCode!(A);
-    onCode!(B);
+    read(A);
+    read(B);
     await settle(fixture);
     expect(handled).toEqual([A]);
     release();
@@ -119,10 +125,18 @@ describe('ScanPage (camera, doorlopend)', () => {
   it('negeert niet-boekcodes en herhalingen van dezelfde code', async () => {
     const fixture = await setup({ supported: true });
     onCode!('8710398527738');
-    onCode!(A);
-    onCode!(A);
+    read(A);
+    read(A);
     await settle(fixture);
     expect(handled).toEqual([A]);
+  });
+
+  it('een eenmalig misgelezen code wordt niet verwerkt, de echte wel', async () => {
+    const fixture = await setup({ supported: true });
+    onCode!('9789040120138');
+    read('9789041420138');
+    await settle(fixture);
+    expect(handled).toEqual(['9789041420138']);
   });
 
   it('stopt de camera bij het verlaten van de pagina', async () => {
