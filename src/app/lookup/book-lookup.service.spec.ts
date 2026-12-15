@@ -1,7 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { BookLookupService, GOOGLE_BOOKS_URL, OPEN_LIBRARY_URL } from './book-lookup.service';
+import {
+  BookLookupService,
+  GOOGLE_BOOKS_API_KEY,
+  GOOGLE_BOOKS_URL,
+  OPEN_LIBRARY_URL,
+} from './book-lookup.service';
 
 const ISBN = '9789023466796';
 const googleUrl = `${GOOGLE_BOOKS_URL}?q=isbn:${ISBN}`;
@@ -9,6 +14,24 @@ const olUrl = `${OPEN_LIBRARY_URL}?bibkeys=ISBN:${ISBN}&format=json&jscmd=data`;
 
 const googleHit = { totalItems: 1, items: [{ volumeInfo: { title: 'G', authors: ['A'] } }] };
 const olHit = { [`ISBN:${ISBN}`]: { title: 'O', publishers: [{ name: 'P' }] } };
+
+describe('BookLookupService met API-sleutel', () => {
+  it('stuurt de sleutel mee naar Google Books, niet naar Open Library', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: GOOGLE_BOOKS_API_KEY, useValue: 'TESTKEY' },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const result = TestBed.inject(BookLookupService).lookup(ISBN);
+    http.expectOne(`${googleUrl}&key=TESTKEY`).flush(googleHit);
+    http.expectOne(olUrl).flush({});
+    expect((await result).status).toBe('found');
+    http.verify();
+  });
+});
 
 describe('BookLookupService', () => {
   let service: BookLookupService;

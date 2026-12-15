@@ -20,6 +20,7 @@ Ontwerp: `docs/superpowers/specs/2026-12-15-boekenscanner-design.md`
 ## Hosting en testen op de telefoon
 - Camera en service worker werken alleen in een secure context (HTTPS of `localhost`)
 - Echte app: GitHub Pages (HTTPS), automatisch gedeployed via GitHub Actions bij push naar `main`. Een stap is af als hij daar op de telefoon werkt
+- Google Books API-sleutel: GitHub-secret `GOOGLE_BOOKS_API_KEY`, bij de deploy-build ingevoegd met `--define`. Staat dus in de gepubliceerde JS; beperkt in Google Cloud tot de Books API en `https://mauritsdej.github.io/*` + `http://localhost:4200/*`. Nooit in git of chat. Lokaal draait de app zonder sleutel
 - Ontwikkelen: `ng serve`; op de telefoon via USB, `chrome://inspect` → Port forwarding `4200 → localhost:4200`
 - `localhost` en de gehoste versie hebben gescheiden opslag; testen raakt de echte lijst niet
 - Service worker draait niet onder `ng serve`; PWA/offline testen op de gehoste versie

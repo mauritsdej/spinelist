@@ -25,7 +25,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx ng test --watch=false
-      - run: npx ng build --base-href "/${{ github.event.repository.name }}/"
+      # De Google Books-sleutel komt uit de repository-secret en wordt bij het bouwen in de app
+      # gezet. Hij is beperkt in Google Cloud (alleen Books API, alleen mauritsdej.github.io).
+      # Ontbreekt de secret, dan wordt de app zonder sleutel gebouwd.
+      - run: >
+          npx ng build
+          --base-href "/${{ github.event.repository.name }}/"
+          --define "GOOGLE_BOOKS_API_KEY_BUILD=\"$GOOGLE_BOOKS_API_KEY\""
+        env:
+          GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/spinelist/browser
