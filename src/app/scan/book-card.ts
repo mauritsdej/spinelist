@@ -14,10 +14,20 @@ const LABELS: Record<CardStatus, string> = {
   loading: 'Opzoeken…',
   found: '',
   added: 'Toegevoegd',
-  duplicate: 'Staat al in je kast',
+  duplicate: 'Staat al op je plank',
   incomplete: 'Niet gevonden — later aanvullen',
   unavailable: 'Geen verbinding',
   invalid: 'Geen geldig ISBN',
+};
+
+const ICONS: Record<CardStatus, string> = {
+  loading: '',
+  found: '',
+  added: '✓',
+  duplicate: '📚',
+  incomplete: '?',
+  unavailable: '⚠',
+  invalid: '✕',
 };
 
 @Component({
@@ -31,7 +41,12 @@ const LABELS: Record<CardStatus, string> = {
       }
       <div class="body">
         @if (label()) {
-          <p class="status">{{ label() }}</p>
+          <p class="status" role="status">
+            @if (icon()) {
+              <span class="icon" aria-hidden="true">{{ icon() }}</span>
+            }
+            {{ label() }}
+          </p>
         }
         @if (data(); as book) {
           <p class="title">{{ book.title }}</p>
@@ -70,7 +85,25 @@ const LABELS: Record<CardStatus, string> = {
       font-size: 1.75rem;
     }
     p { margin: 0 0 0.25rem; }
-    .status { font-weight: 700; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .added .status { color: var(--ok); }
+    .incomplete .status { color: var(--warn); }
+    .unavailable .status, .invalid .status { color: var(--error); }
+    /* Dubbel boek: de hele kaart valt op, zodat je meteen ziet dat hij al op de plank staat. */
+    .card.duplicate { background: #fff3e0; }
+    .duplicate .status {
+      font-size: 1.15rem;
+      color: #fff;
+      background: var(--warn);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
     .title { font-weight: 600; }
     .isbn { font-size: 0.85rem; }
   `,
@@ -81,4 +114,5 @@ export class BookCard {
   readonly status = input.required<CardStatus>();
 
   protected readonly label = computed(() => LABELS[this.status()]);
+  protected readonly icon = computed(() => ICONS[this.status()]);
 }

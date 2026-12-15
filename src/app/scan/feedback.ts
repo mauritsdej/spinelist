@@ -9,7 +9,7 @@ const PATTERNS: Record<ScanOutcome['status'], number | number[]> = {
 
 /**
  * Trilfeedback na een scan, zodat je zonder op het scherm te kijken een plank kunt scannen:
- * kort = toegevoegd, dubbel = staat al in je kast, lang = onvolledig opgeslagen, drie keer = mislukt.
+ * kort = toegevoegd, dubbel = staat al op je plank, lang = onvolledig opgeslagen, drie keer = mislukt.
  */
 export function vibrateFor(status: ScanOutcome['status']): void {
   if (typeof navigator.vibrate !== 'function') return;

@@ -7,7 +7,7 @@ import { BOOK_DB } from './book-db';
 
 export class DuplicateIsbnError extends Error {
   constructor(readonly isbn13: string) {
-    super(`ISBN ${isbn13} staat al in je kast`);
+    super(`ISBN ${isbn13} staat al op je plank`);
     this.name = 'DuplicateIsbnError';
   }
 }

@@ -81,10 +81,10 @@ describe('ScanPage (handmatige invoer)', () => {
     expect(el.textContent).toContain('De avonden');
   });
 
-  it('toont "Staat al in je kast" bij een dubbel boek', async () => {
+  it('toont "Staat al op je plank" bij een dubbel boek', async () => {
     outcome = { status: 'duplicate', isbn13: '9789023466796' };
     const fixture = await setup();
-    expect((await submit(fixture, '9789023466796')).textContent).toContain('Staat al in je kast');
+    expect((await submit(fixture, '9789023466796')).textContent).toContain('Staat al op je plank');
   });
 
   it('toont "Niet gevonden — later aanvullen" bij een onvolledig boek', async () => {

@@ -130,7 +130,7 @@ describe('BookFormPage', () => {
     addError = new DuplicateIsbnError('9780306406157');
     fill(fixture, { title: 'T', isbn: '9780306406157' });
     const el = await save(fixture);
-    expect(el.textContent).toContain('Dit ISBN staat al in je kast');
+    expect(el.textContent).toContain('Dit ISBN staat al op je plank');
   });
 
   it('vult een onvolledig boek aan: bron wordt handmatig', async () => {

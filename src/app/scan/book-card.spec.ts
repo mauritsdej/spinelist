@@ -26,7 +26,7 @@ describe('BookCard', () => {
 
   const cases: [CardStatus, string][] = [
     ['added', 'Toegevoegd'],
-    ['duplicate', 'Staat al in je kast'],
+    ['duplicate', 'Staat al op je plank'],
     ['incomplete', 'Niet gevonden — later aanvullen'],
     ['unavailable', 'Geen verbinding'],
     ['invalid', 'Geen geldig ISBN'],

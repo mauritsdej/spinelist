@@ -105,7 +105,7 @@ export class BookFormPage {
       }
     } catch (error) {
       if (error instanceof DuplicateIsbnError) {
-        this.errors.set({ isbn: 'Dit ISBN staat al in je kast' });
+        this.errors.set({ isbn: 'Dit ISBN staat al op je plank' });
         return;
       }
       throw error;
