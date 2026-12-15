@@ -65,6 +65,7 @@ describe('ListPage', () => {
     expect(hrefs).toContain('/boek/abc');
     expect(hrefs).toContain('/scan');
     expect(hrefs).toContain('/nieuw');
+    expect(hrefs).toContain('/instellingen');
   });
 
   it('toont een lege-lijstmelding zonder boeken', async () => {

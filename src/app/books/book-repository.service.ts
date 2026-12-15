@@ -63,6 +63,27 @@ export class BookRepository {
     }
   }
 
+  /** Voegt boeken uit een back-up toe; een boek met een bestaande id of isbn13 wordt overgeslagen. */
+  async importBooks(books: Book[]): Promise<{ added: number; skipped: number }> {
+    let added = 0;
+    let skipped = 0;
+    await this.db.transaction('rw', this.db.books, async () => {
+      for (const book of books) {
+        const exists =
+          (await this.db.books.get(book.id)) !== undefined ||
+          (book.isbn13 !== undefined && (await this.db.books.where('isbn13').equals(book.isbn13).count()) > 0);
+        if (exists) {
+          skipped++;
+        } else {
+          await this.db.books.add(withoutUndefined(book));
+          added++;
+        }
+      }
+    });
+    if (added > 0) this.requestPersistence();
+    return { added, skipped };
+  }
+
   async remove(id: string): Promise<void> {
     await this.db.books.delete(id);
   }

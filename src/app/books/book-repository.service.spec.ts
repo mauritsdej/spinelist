@@ -92,4 +92,18 @@ describe('BookRepository', () => {
     await until(() => repo.books().length === 2);
     expect(repo.books().map((b) => b.title)).toEqual(['Tweede', 'Eerste']);
   });
+
+  it('importBooks voegt nieuwe toe en slaat bestaande id of isbn13 over', async () => {
+    const existing = await repo.add(draft({ isbn13: '9789023466796', title: 'Bestaand' }));
+    const stamp = '2026-01-01T00:00:00.000Z';
+    const result = await repo.importBooks([
+      { id: 'nieuw', isbn13: '9780306406157', title: 'Nieuw', authors: [], source: 'beide', addedAt: stamp, updatedAt: stamp },
+      { id: 'ander-id', isbn13: '9789023466796', title: 'Zelfde ISBN', authors: [], source: 'beide', addedAt: stamp, updatedAt: stamp },
+      { id: existing.id, title: 'Zelfde id', authors: [], source: 'handmatig', addedAt: stamp, updatedAt: stamp },
+    ]);
+    expect(result).toEqual({ added: 1, skipped: 2 });
+    expect(await repo.get(existing.id)).toEqual(existing);
+    expect((await repo.get('nieuw'))?.addedAt).toBe(stamp);
+    expect(await db.books.count()).toBe(2);
+  });
 });

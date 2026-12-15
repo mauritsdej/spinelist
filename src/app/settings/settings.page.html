@@ -1,0 +1,42 @@
+<header class="top">
+  <a routerLink="/" class="back" aria-label="Terug">←</a>
+  <h1>Instellingen</h1>
+</header>
+
+<section>
+  <h2>Exporteren</h2>
+  <p class="muted">Een CSV-bestand opent in Excel of Google Sheets.</p>
+  <button type="button" class="button" (click)="exportCsv()">CSV exporteren</button>
+</section>
+
+<section>
+  <h2>Back-up</h2>
+  <p class="muted">
+    Je boeken staan alleen op dit apparaat. Maak af en toe een back-up, bijvoorbeeld naar Google Drive.
+  </p>
+  <div class="row">
+    <button type="button" class="button" (click)="exportBackup()">Back-up exporteren</button>
+    <label class="button">
+      Back-up importeren
+      <input type="file" accept=".json,application/json" (change)="importBackup($event)" />
+    </label>
+  </div>
+  @if (importMessage(); as m) {
+    <p class="message" [class.error]="m.error">{{ m.text }}</p>
+  }
+</section>
+
+<section>
+  <h2>Opslag</h2>
+  @switch (persisted()) {
+    @case (true) {
+      <p>Opslag is permanent.</p>
+    }
+    @case (false) {
+      <p class="message">Opslag kan door Chrome worden opgeruimd. Installeer de app en maak regelmatig een back-up.</p>
+    }
+    @default {
+      <p class="muted">Opslagstatus onbekend.</p>
+    }
+  }
+</section>
