@@ -12,6 +12,7 @@ import { BookCard, CardStatus } from './book-card';
 import { BarcodeScannerService } from './barcode-scanner.service';
 import { ScanFilter } from './scan-filter';
 import { ScanFlowService, ScanOutcome } from './scan-flow.service';
+import { vibrateFor } from './feedback';
 import { BookData } from '../lookup/book-data';
 import { normalizeIsbn } from '../isbn/isbn';
 
@@ -21,8 +22,8 @@ interface CardState {
   data: BookData | null;
 }
 
-/** unsupported: geen BarcodeDetector; denied: camera geweigerd/mislukt; paused: gestopt na een scan. */
-type CameraState = 'starting' | 'active' | 'paused' | 'unsupported' | 'denied';
+/** unsupported: geen BarcodeDetector; denied: camera geweigerd of mislukt. */
+type CameraState = 'starting' | 'active' | 'unsupported' | 'denied';
 
 function cardFromOutcome(outcome: ScanOutcome): CardState {
   const book = outcome.book;
@@ -42,10 +43,14 @@ export class ScanPage implements AfterViewInit {
   private readonly filter = new ScanFilter();
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private destroyed = false;
+  /** Gescande ISBN's die nog verwerkt moeten worden, één voor één. */
+  private readonly queue: string[] = [];
+  private draining = false;
 
   protected readonly isbnInput = signal('');
   protected readonly card = signal<CardState | null>(null);
   protected readonly camera = signal<CameraState>('starting');
+  protected readonly addedThisSession = signal(0);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
@@ -78,9 +83,21 @@ export class ScanPage implements AfterViewInit {
     if (this.camera() !== 'active') return;
     const isbn13 = this.filter.accept(raw, Date.now());
     if (!isbn13) return;
-    this.scanner.stop();
-    this.camera.set('paused');
-    void this.process(isbn13);
+    this.queue.push(isbn13);
+    void this.drain();
+  }
+
+  private async drain(): Promise<void> {
+    if (this.draining) return;
+    this.draining = true;
+    try {
+      let next: string | undefined;
+      while ((next = this.queue.shift()) !== undefined && !this.destroyed) {
+        await this.process(next);
+      }
+    } finally {
+      this.draining = false;
+    }
   }
 
   protected async submitIsbn(event: Event): Promise<void> {
@@ -97,6 +114,11 @@ export class ScanPage implements AfterViewInit {
 
   private async process(isbn13: string): Promise<void> {
     this.card.set({ status: 'loading', isbn13, data: null });
-    this.card.set(cardFromOutcome(await this.flow.handleIsbn(isbn13)));
+    const outcome = await this.flow.handleIsbn(isbn13);
+    vibrateFor(outcome.status);
+    if (outcome.status === 'added' || outcome.status === 'incomplete') {
+      this.addedThisSession.update((n) => n + 1);
+    }
+    this.card.set(cardFromOutcome(outcome));
   }
 }

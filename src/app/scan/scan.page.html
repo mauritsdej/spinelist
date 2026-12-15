@@ -15,9 +15,10 @@
   @case ('denied') {
     <p class="message error">Geen toegang tot de camera. Sta cameragebruik toe of voer het ISBN in.</p>
   }
-  @case ('paused') {
-    <button type="button" class="button primary next" (click)="startCamera()">Volgende scan</button>
-  }
+}
+
+@if (addedThisSession() > 0) {
+  <p class="session muted">Deze sessie: {{ addedThisSession() }} toegevoegd</p>
 }
 
 @if (card(); as c) {

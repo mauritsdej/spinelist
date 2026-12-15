@@ -62,9 +62,9 @@ app-book-card {
   border-radius: 0.5rem;
 }
 
-.next {
-  width: 100%;
-  margin-bottom: 1rem;
+.session {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
 }
 
 .message {

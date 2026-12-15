@@ -4,17 +4,26 @@ import { ScanPage } from './scan.page';
 import { BarcodeScannerService } from './barcode-scanner.service';
 import { ScanFlowService } from './scan-flow.service';
 
-describe('ScanPage (camera)', () => {
+const A = '9789023466796';
+const B = '9780306406157';
+
+describe('ScanPage (camera, doorlopend)', () => {
   let onCode: ((raw: string) => void) | null;
   let startCalls: number;
   let stopCalls: number;
-  let lookupCalls: string[];
+  let handled: string[];
+  let active: number;
+  let maxActive: number;
+  let gate: Promise<void>;
 
   async function setup(opts: { supported: boolean; startError?: Error }) {
     onCode = null;
     startCalls = 0;
     stopCalls = 0;
-    lookupCalls = [];
+    handled = [];
+    active = 0;
+    maxActive = 0;
+    gate = Promise.resolve();
     TestBed.configureTestingModule({
       imports: [ScanPage],
       providers: [
@@ -35,11 +44,15 @@ describe('ScanPage (camera)', () => {
           provide: ScanFlowService,
           useValue: {
             handleIsbn: async (isbn: string) => {
-              lookupCalls.push(isbn);
+              active++;
+              maxActive = Math.max(maxActive, active);
+              handled.push(isbn);
+              await gate;
+              active--;
               return {
                 status: 'added',
                 isbn13: isbn,
-                book: { id: '1', isbn13: isbn, title: 'Gescand boek', authors: [], source: 'beide', addedAt: '', updatedAt: '' },
+                book: { id: isbn, isbn13: isbn, title: `Boek ${isbn}`, authors: [], source: 'beide', addedAt: '', updatedAt: '' },
               };
             },
           },
@@ -51,6 +64,14 @@ describe('ScanPage (camera)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
+  }
+
+  async function settle(fixture: Awaited<ReturnType<typeof setup>>) {
+    for (let i = 0; i < 5; i++) {
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    fixture.detectChanges();
   }
 
   it('meldt dat scannen niet kan als de browser het niet ondersteunt', async () => {
@@ -66,32 +87,41 @@ describe('ScanPage (camera)', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Geen toegang tot de camera');
   });
 
-  it('zoekt een gescande boekcode op, stopt de camera en biedt een volgende scan', async () => {
+  it('houdt de camera aan en toont het laatst gescande boek met een sessieteller', async () => {
     const fixture = await setup({ supported: true });
-    expect(startCalls).toBe(1);
-    onCode!('9789023466796');
-    await fixture.whenStable();
-    fixture.detectChanges();
+    onCode!(A);
+    await settle(fixture);
+    onCode!(B);
+    await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
-    expect(lookupCalls).toEqual(['9789023466796']);
-    expect(stopCalls).toBe(1);
-    expect(el.textContent).toContain('Gescand boek');
-
-    const next = Array.from(el.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Volgende scan'),
-    );
-    expect(next).toBeDefined();
-    next!.click();
-    await fixture.whenStable();
-    expect(startCalls).toBe(2);
+    expect(handled).toEqual([A, B]);
+    expect(stopCalls).toBe(0);
+    expect(el.textContent).toContain(`Boek ${B}`);
+    expect(el.textContent).toContain('Deze sessie: 2 toegevoegd');
+    expect(el.textContent).not.toContain('Volgende scan');
   });
 
-  it('negeert niet-boekcodes', async () => {
+  it('verwerkt codes één voor één', async () => {
+    const fixture = await setup({ supported: true });
+    let release!: () => void;
+    gate = new Promise<void>((r) => (release = r));
+    onCode!(A);
+    onCode!(B);
+    await settle(fixture);
+    expect(handled).toEqual([A]);
+    release();
+    await settle(fixture);
+    expect(handled).toEqual([A, B]);
+    expect(maxActive).toBe(1);
+  });
+
+  it('negeert niet-boekcodes en herhalingen van dezelfde code', async () => {
     const fixture = await setup({ supported: true });
     onCode!('8710398527738');
-    await fixture.whenStable();
-    expect(lookupCalls).toEqual([]);
-    expect(stopCalls).toBe(0);
+    onCode!(A);
+    onCode!(A);
+    await settle(fixture);
+    expect(handled).toEqual([A]);
   });
 
   it('stopt de camera bij het verlaten van de pagina', async () => {
