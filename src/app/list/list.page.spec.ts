@@ -64,6 +64,7 @@ describe('ListPage', () => {
     const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/boek/abc');
     expect(hrefs).toContain('/scan');
+    expect(hrefs).toContain('/nieuw');
   });
 
   it('toont een lege-lijstmelding zonder boeken', async () => {

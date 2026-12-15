@@ -84,6 +84,12 @@ describe('BookDetailPage', () => {
     expect(removed).toEqual([]);
   });
 
+  it('linkt naar bewerken', async () => {
+    const el = (await setup(true)).nativeElement as HTMLElement;
+    const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/boek/abc/bewerken');
+  });
+
   it('meldt het als het boek niet bestaat', async () => {
     const el = (await setup(true, null)).nativeElement as HTMLElement;
     expect(el.textContent).toContain('Boek niet gevonden');

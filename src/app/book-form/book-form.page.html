@@ -1,0 +1,42 @@
+<header class="top">
+  <a [routerLink]="existing() ? ['/boek', existing()!.id] : '/'" class="back" aria-label="Terug">←</a>
+  <h1>{{ id() ? 'Boek bewerken' : 'Handmatig toevoegen' }}</h1>
+</header>
+
+<form [formGroup]="form" (submit)="save($event)" novalidate>
+  <label>
+    Titel
+    <input type="text" name="title" formControlName="title" />
+    @if (errors().title; as e) {
+      <span class="error">{{ e }}</span>
+    }
+  </label>
+
+  <label>
+    Auteur(s) <span class="muted">(komma-gescheiden)</span>
+    <input type="text" name="authors" formControlName="authors" />
+  </label>
+
+  <label>
+    Uitgever
+    <input type="text" name="publisher" formControlName="publisher" />
+  </label>
+
+  <label>
+    Jaar
+    <input type="text" name="year" inputmode="numeric" formControlName="year" />
+    @if (errors().year; as e) {
+      <span class="error">{{ e }}</span>
+    }
+  </label>
+
+  <label>
+    ISBN <span class="muted">(optioneel)</span>
+    <input type="text" name="isbn" inputmode="numeric" formControlName="isbn" />
+    @if (errors().isbn; as e) {
+      <span class="error">{{ e }}</span>
+    }
+  </label>
+
+  <button type="submit" class="button primary">Opslaan</button>
+</form>

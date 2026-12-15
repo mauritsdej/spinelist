@@ -11,7 +11,7 @@
 
 .books {
   list-style: none;
-  margin: 1rem 0 6rem;
+  margin: 1rem 0;
   padding: 0;
 }
 
@@ -81,4 +81,10 @@
   transform: translateX(-50%);
   min-width: 12rem;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+}
+
+.secondary-actions {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1rem 0 6rem;
 }

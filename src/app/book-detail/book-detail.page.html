@@ -41,6 +41,9 @@
   </section>
 
   <div class="actions">
+    <a class="button primary" [routerLink]="['/boek', b.id, 'bewerken']">
+      {{ b.source === 'onvolledig' ? 'Aanvullen' : 'Bewerken' }}
+    </a>
     <button type="button" class="button danger" (click)="remove()">Verwijderen</button>
   </div>
 } @else if (loaded()) {
