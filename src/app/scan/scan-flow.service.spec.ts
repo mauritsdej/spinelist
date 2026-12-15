@@ -89,3 +89,50 @@ describe('ScanFlowService', () => {
     expect(await db.books.count()).toBe(1);
   });
 });
+
+describe('ScanFlowService met een hangende database', () => {
+  const never = () => new Promise<never>(() => undefined);
+
+  function setup(repo: Partial<BookRepository>) {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: BookRepository, useValue: repo },
+        {
+          provide: BookLookupService,
+          useValue: {
+            lookup: async (): Promise<LookupResult> => ({
+              status: 'found',
+              data: { title: 'De avonden', authors: ['Gerard Reve'] },
+              source: 'googlebooks',
+            }),
+          },
+        },
+      ],
+    });
+    return TestBed.inject(ScanFlowService);
+  }
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('geeft na 10 s een fout als opslaan niet afrondt, en blokkeert het ISBN daarna niet', async () => {
+    const flow = setup({ findByIsbn: async () => undefined, add: never });
+    const result = flow.handleIsbn(ISBN);
+    const caught = result.catch((e: Error) => e);
+    await vi.advanceTimersByTimeAsync(10_000);
+    const error = await caught;
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe('Opslaan in de database reageert niet (na 10 s)');
+    // Het ISBN is niet meer 'bezig', dus een nieuwe poging meldt geen dubbel boek.
+    const retry = flow.handleIsbn(ISBN).catch((e: Error) => e);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(((await retry) as Error).message).toBe('Opslaan in de database reageert niet (na 10 s)');
+  });
+
+  it('geeft na 10 s een fout als lezen niet afrondt', async () => {
+    const flow = setup({ findByIsbn: never });
+    const caught = flow.handleIsbn(ISBN).catch((e: Error) => e);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(((await caught) as Error).message).toBe('Lezen uit de database reageert niet (na 10 s)');
+  });
+});
