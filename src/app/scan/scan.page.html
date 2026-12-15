@@ -22,7 +22,7 @@
 }
 
 @if (card(); as c) {
-  <app-book-card [status]="c.status" [isbn13]="c.isbn13" [data]="c.data" />
+  <app-book-card [status]="c.status" [isbn13]="c.isbn13" [data]="c.data" [message]="c.message ?? null" />
 }
 
 <form class="manual" (submit)="submitIsbn($event)">

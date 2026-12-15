@@ -18,6 +18,7 @@ export class BookDetailPage {
 
   protected readonly book = signal<Book | undefined>(undefined);
   protected readonly loaded = signal(false);
+  protected readonly removeError = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -32,7 +33,15 @@ export class BookDetailPage {
   protected async remove(): Promise<void> {
     const book = this.book();
     if (!book || !confirm('Dit boek verwijderen?')) return;
-    await this.repo.remove(book.id);
+    this.removeError.set(null);
+    try {
+      await this.repo.remove(book.id);
+    } catch (error) {
+      console.error('Verwijderen mislukt', error);
+      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      this.removeError.set(`Verwijderen is mislukt. ${detail}`);
+      return;
+    }
     await this.router.navigateByUrl('/');
   }
 }

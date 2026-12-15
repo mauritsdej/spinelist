@@ -46,6 +46,9 @@
     </a>
     <button type="button" class="button danger" (click)="remove()">Verwijderen</button>
   </div>
+  @if (removeError(); as message) {
+    <p class="message error" role="alert">{{ message }}</p>
+  }
 } @else if (loaded()) {
   <p class="message error">Boek niet gevonden.</p>
 }

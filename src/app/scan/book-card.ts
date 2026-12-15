@@ -8,7 +8,8 @@ export type CardStatus =
   | 'duplicate'
   | 'incomplete'
   | 'unavailable'
-  | 'invalid';
+  | 'invalid'
+  | 'error';
 
 const LABELS: Record<CardStatus, string> = {
   loading: 'Opzoeken…',
@@ -18,6 +19,7 @@ const LABELS: Record<CardStatus, string> = {
   incomplete: 'Niet gevonden — later aanvullen',
   unavailable: 'Geen verbinding',
   invalid: 'Geen geldig ISBN',
+  error: 'Er ging iets mis',
 };
 
 const ICONS: Record<CardStatus, string> = {
@@ -28,6 +30,7 @@ const ICONS: Record<CardStatus, string> = {
   incomplete: '?',
   unavailable: '⚠',
   invalid: '✕',
+  error: '✕',
 };
 
 @Component({
@@ -54,6 +57,9 @@ const ICONS: Record<CardStatus, string> = {
             <p class="authors">{{ book.authors.join(', ') }}</p>
           }
         }
+        @if (message()) {
+          <p class="message">{{ message() }}</p>
+        }
         <p class="isbn muted">{{ isbn13() }}</p>
       </div>
     </article>
@@ -70,7 +76,7 @@ const ICONS: Record<CardStatus, string> = {
     }
     .card.added { border-left-color: var(--ok); }
     .card.duplicate, .card.incomplete { border-left-color: var(--warn); }
-    .card.unavailable, .card.invalid { border-left-color: var(--error); }
+    .card.unavailable, .card.invalid, .card.error { border-left-color: var(--error); }
     img, .cover-placeholder {
       width: 64px;
       height: 96px;
@@ -94,7 +100,7 @@ const ICONS: Record<CardStatus, string> = {
     }
     .added .status { color: var(--ok); }
     .incomplete .status { color: var(--warn); }
-    .unavailable .status, .invalid .status { color: var(--error); }
+    .unavailable .status, .invalid .status, .error .status { color: var(--error); }
     /* Dubbel boek: de hele kaart valt op, zodat je meteen ziet dat hij al op de plank staat. */
     .card.duplicate { background: #fff3e0; }
     .duplicate .status {
@@ -106,12 +112,15 @@ const ICONS: Record<CardStatus, string> = {
     }
     .title { font-weight: 600; }
     .isbn { font-size: 0.85rem; }
+    .message { font-size: 0.85rem; overflow-wrap: anywhere; }
   `,
 })
 export class BookCard {
   readonly data = input<BookData | null>(null);
   readonly isbn13 = input.required<string>();
   readonly status = input.required<CardStatus>();
+  /** Extra uitleg, bijvoorbeeld de technische foutmelding bij status error. */
+  readonly message = input<string | null>(null);
 
   protected readonly label = computed(() => LABELS[this.status()]);
   protected readonly icon = computed(() => ICONS[this.status()]);

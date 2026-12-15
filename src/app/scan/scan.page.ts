@@ -20,10 +20,15 @@ interface CardState {
   status: CardStatus;
   isbn13: string;
   data: BookData | null;
+  message?: string;
 }
 
 /** unsupported: geen BarcodeDetector; denied: camera geweigerd of mislukt. */
 type CameraState = 'starting' | 'active' | 'unsupported' | 'denied';
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+}
 
 function cardFromOutcome(outcome: ScanOutcome): CardState {
   const book = outcome.book;
@@ -120,7 +125,14 @@ export class ScanPage implements AfterViewInit {
 
   private async process(isbn13: string): Promise<void> {
     this.card.set({ status: 'loading', isbn13, data: null });
-    const outcome = await this.flow.handleIsbn(isbn13);
+    let outcome: ScanOutcome;
+    try {
+      outcome = await this.flow.handleIsbn(isbn13);
+    } catch (error) {
+      console.error('Verwerken van', isbn13, 'mislukt', error);
+      this.card.set({ status: 'error', isbn13, data: null, message: errorMessage(error) });
+      return;
+    }
     vibrateFor(outcome.status);
     if (outcome.status === 'added' || outcome.status === 'incomplete') {
       this.addedThisSession.update((n) => n + 1);

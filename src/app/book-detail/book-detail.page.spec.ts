@@ -20,6 +20,9 @@ const BOOK: Book = {
 describe('BookDetailPage', () => {
   let removed: string[];
   let navigated: unknown[];
+  let removeError: Error | null = null;
+
+  beforeEach(() => (removeError = null));
 
   async function setup(confirmAnswer: boolean, book: Book | null = BOOK) {
     removed = [];
@@ -34,6 +37,7 @@ describe('BookDetailPage', () => {
           useValue: {
             get: async () => book ?? undefined,
             remove: async (id: string) => {
+              if (removeError) throw removeError;
               removed.push(id);
             },
           },
@@ -72,6 +76,19 @@ describe('BookDetailPage', () => {
     expect(window.confirm).toHaveBeenCalledWith('Dit boek verwijderen?');
     expect(removed).toEqual(['abc']);
     expect(navigated).toEqual(['/']);
+  });
+
+  it('toont de fout als verwijderen mislukt', async () => {
+    removeError = new Error('Internal error opening backing store');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fixture = await setup(true);
+    const el = fixture.nativeElement as HTMLElement;
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Verwijderen'))!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(navigated).toEqual([]);
+    expect(el.textContent).toContain('Verwijderen is mislukt');
+    expect(el.textContent).toContain('Internal error opening backing store');
   });
 
   it('verwijdert niets zonder bevestiging', async () => {

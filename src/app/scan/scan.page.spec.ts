@@ -5,8 +5,12 @@ import { BarcodeScannerService } from './barcode-scanner.service';
 import { ScanFlowService, ScanOutcome } from './scan-flow.service';
 
 describe('ScanPage (handmatige invoer)', () => {
+  beforeEach(() => (failWith = null));
   let handled: string[];
   let outcome: ScanOutcome;
+  let failWith: Error | null;
+
+  afterEach(() => vi.restoreAllMocks());
 
   async function setup() {
     handled = [];
@@ -23,6 +27,7 @@ describe('ScanPage (handmatige invoer)', () => {
           useValue: {
             handleIsbn: async (isbn: string) => {
               handled.push(isbn);
+              if (failWith) throw failWith;
               return outcome;
             },
           },
@@ -93,6 +98,16 @@ describe('ScanPage (handmatige invoer)', () => {
     expect((await submit(fixture, '9789023466796')).textContent).toContain(
       'Niet gevonden — later aanvullen',
     );
+  });
+
+  it('blijft niet op "Opzoeken…" hangen als verwerken een fout geeft, maar toont de fout', async () => {
+    failWith = new Error('Internal error opening backing store');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fixture = await setup();
+    const el = await submit(fixture, '9789023466796');
+    expect(el.textContent).not.toContain('Opzoeken…');
+    expect(el.textContent).toContain('Er ging iets mis');
+    expect(el.textContent).toContain('Internal error opening backing store');
   });
 
   it('toont "Geen verbinding" als opzoeken niet lukt', async () => {
