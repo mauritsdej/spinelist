@@ -1,12 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { UpdateBanner } from './update/update-banner';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, UpdateBanner],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  template: `
+    <app-update-banner />
+    <main>
+      <router-outlet />
+    </main>
+  `,
 })
-export class App {
-  protected readonly title = signal('millshelf');
-}
+export class App {}
