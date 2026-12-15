@@ -1,4 +1,4 @@
-# Millshelf (Boekenscanner) Implementation Plan
+# SpineList (Boekenscanner) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - UI-teksten in het Nederlands. Vaste teksten: `Toegevoegd`, `Staat al in je kast`, `Niet gevonden — later aanvullen`, `Geen verbinding`, `{n} boeken`, `Nieuwe versie beschikbaar — vernieuwen`.
-- Geen backend, geen accounts, geen eigen API. Alle boekdata in IndexedDB (Dexie-database `millshelf`).
+- Geen backend, geen accounts, geen eigen API. Alle boekdata in IndexedDB (Dexie-database `spinelist`).
 - Alleen EAN-13 met prefix `978`/`979` en geldige checksum telt als scan. Opslag en dubbelen-check altijd op ISBN-13.
 - Opzoeken: Google Books en Open Library parallel, time-out 8000 ms per bron, Google Books zonder API-sleutel, per veld eerste niet-lege waarde (Google Books eerst). Omslag-URL's altijd `https://`.
 - Dezelfde ISBN binnen 3000 ms opnieuw gescand wordt genegeerd.
@@ -47,17 +47,17 @@
 
 - [ ] **Step 1: Project aanmaken in de bestaande map**
 
-Run: `npx @angular/cli@latest new millshelf --directory . --routing --style=css --ssr=false`
+Run: `npx @angular/cli@latest new spinelist --directory . --routing --style=css --ssr=false`
 Expected: project aangemaakt, git-repo geïnitialiseerd, `CLAUDE.md` en `docs/` ongemoeid.
 
 - [ ] **Step 2: PWA en Dexie toevoegen**
 
 Run: `npx ng add @angular/pwa --skip-confirmation` en `npm install dexie` en `npm install -D fake-indexeddb`
-Expected: `ngsw-config.json` en `public/manifest.webmanifest` bestaan. Zet in het manifest `name` en `short_name` op `Millshelf`, `lang` op `nl`.
+Expected: `ngsw-config.json` en `public/manifest.webmanifest` bestaan. Zet in het manifest `name` en `short_name` op `SpineList`, `lang` op `nl`.
 
 - [ ] **Step 3: Hash-routing en tijdelijk startscherm**
 
-`provideRouter(routes, withHashLocation())` in `app.config.ts`; `HomePage` toont de titel "Millshelf" en een knop "Scannen" naar `#/scan`.
+`provideRouter(routes, withHashLocation())` in `app.config.ts`; `HomePage` toont de titel "SpineList" en een knop "Scannen" naar `#/scan`.
 
 - [ ] **Step 4: `UpdateBanner`**
 
@@ -65,7 +65,7 @@ Luistert op `SwUpdate.versionUpdates` naar `VERSION_READY`, toont dan `Nieuwe ve
 
 - [ ] **Step 5: Deploy-workflow**
 
-`.github/workflows/deploy.yml`: trigger op push naar `main` en handmatig; jobs: checkout, setup-node (LTS) met npm-cache, `npm ci`, `npx ng test --watch=false`, `npx ng build --base-href "/${{ github.event.repository.name }}/"`, `actions/upload-pages-artifact` met pad `dist/millshelf/browser`, `actions/deploy-pages`. Permissions: `pages: write`, `id-token: write`.
+`.github/workflows/deploy.yml`: trigger op push naar `main` en handmatig; jobs: checkout, setup-node (LTS) met npm-cache, `npm ci`, `npx ng test --watch=false`, `npx ng build --base-href "/${{ github.event.repository.name }}/"`, `actions/upload-pages-artifact` met pad `dist/spinelist/browser`, `actions/deploy-pages`. Permissions: `pages: write`, `id-token: write`.
 
 - [ ] **Step 6: Lokaal verifiëren**
 
@@ -81,11 +81,11 @@ git commit -m "Project, PWA, hash-routing, update-melding en Pages-deploy"
 
 - [ ] **Step 8: Eigenaar — GitHub koppelen (handwerk, niet door de agent)**
 
-De eigenaar maakt een GitHub-repository `millshelf` aan, zet bij Settings → Pages de bron op "GitHub Actions", voegt de remote toe en pusht `main`. De agent geeft de commando's, pusht niet zelf zonder toestemming.
+De eigenaar maakt een GitHub-repository `spinelist` aan, zet bij Settings → Pages de bron op "GitHub Actions", voegt de remote toe en pusht `main`. De agent geeft de commando's, pusht niet zelf zonder toestemming.
 
 - [ ] **Step 9: Test op de telefoon**
 
-Expected: `https://<gebruiker>.github.io/millshelf/` opent, is te installeren, werkt na installatie offline. Een tweede push toont de update-melding. USB-route: `ng serve` + `chrome://inspect` port forwarding `4200 → localhost:4200` opent de app op de telefoon.
+Expected: `https://<gebruiker>.github.io/spinelist/` opent, is te installeren, werkt na installatie offline. Een tweede push toont de update-melding. USB-route: `ng serve` + `chrome://inspect` port forwarding `4200 → localhost:4200` opent de app op de telefoon.
 
 ---
 
@@ -276,7 +276,7 @@ it('negeert niet-boekcodes', () => { const f = new ScanFilter(); expect(f.accept
   export type BookSource = 'googlebooks' | 'openlibrary' | 'beide' | 'handmatig' | 'onvolledig';
   export interface Book { id: string; isbn13?: string; title: string; subtitle?: string; authors: string[]; publisher?: string; publishedYear?: number; coverUrl?: string; source: BookSource; addedAt: string; updatedAt: string; }
   export type BookDraft = Omit<Book, 'id' | 'addedAt' | 'updatedAt'>;
-  // book-db.ts: Dexie-db 'millshelf', version(1).stores({ books: 'id, &isbn13, title, *authors, addedAt' })
+  // book-db.ts: Dexie-db 'spinelist', version(1).stores({ books: 'id, &isbn13, title, *authors, addedAt' })
   // BookRepository
   readonly books: Signal<Book[]>;                 // live, gesorteerd op addedAt aflopend
   add(draft: BookDraft): Promise<Book>;           // gooit DuplicateIsbnError bij bestaande isbn13
@@ -391,13 +391,13 @@ it('lege zoekterm geeft alles', () => expect(filterBooks([b('A', []), b('B', [])
   export function booksToCsv(books: Book[]): string;   // begint met '﻿', scheidingsteken ';', regeleinde '\r\n'
   export interface Backup { version: 1; exportedAt: string; books: Book[]; }
   export function createBackup(books: Book[], now: Date): Backup;
-  export function parseBackup(text: string): Backup;   // gooit BackupError('Dit is geen geldig Millshelf-back-upbestand')
+  export function parseBackup(text: string): Backup;   // gooit BackupError('Dit is geen geldig SpineList-back-upbestand')
   // BookRepository
   importBooks(books: Book[]): Promise<{ added: number; skipped: number }>;  // overslaan bij bestaande id of isbn13
   // download.ts
   export function downloadText(filename: string, content: string, mime: string): void;
   ```
-- CSV-kolommen: `ISBN;Titel;Auteurs;Uitgever;Jaar;Toegevoegd` (Auteurs `, `-gescheiden, Toegevoegd als `YYYY-MM-DD`). Bestandsnamen: `millshelf-YYYY-MM-DD.csv`, `millshelf-backup-YYYY-MM-DD.json`.
+- CSV-kolommen: `ISBN;Titel;Auteurs;Uitgever;Jaar;Toegevoegd` (Auteurs `, `-gescheiden, Toegevoegd als `YYYY-MM-DD`). Bestandsnamen: `spinelist-YYYY-MM-DD.csv`, `spinelist-backup-YYYY-MM-DD.json`.
 
 - [ ] **Step 1: Write the failing tests**
   - `booksToCsv([])` → `'﻿ISBN;Titel;Auteurs;Uitgever;Jaar;Toegevoegd\r\n'`.

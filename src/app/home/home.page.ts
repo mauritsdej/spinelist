@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-home-page',
   imports: [RouterLink],
   template: `
-    <h1>Millshelf</h1>
+    <h1>SpineList</h1>
     <a class="button primary" routerLink="/scan">Scannen</a>
   `,
 })

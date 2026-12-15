@@ -8,7 +8,7 @@ describe('HomePage', () => {
     const fixture = TestBed.createComponent(HomePage);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('h1')?.textContent).toContain('Millshelf');
+    expect(el.querySelector('h1')?.textContent).toContain('SpineList');
     const link = el.querySelector('a');
     expect(link?.textContent).toContain('Scannen');
     expect(link?.getAttribute('href')).toContain('scan');

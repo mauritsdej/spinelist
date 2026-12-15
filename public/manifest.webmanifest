@@ -1,6 +1,6 @@
 {
-  "name": "Millshelf",
-  "short_name": "Millshelf",
+  "name": "SpineList",
+  "short_name": "SpineList",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

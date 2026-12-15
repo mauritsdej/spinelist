@@ -5,7 +5,7 @@ import { Book } from './book';
 export class BookDb extends Dexie {
   books!: Table<Book, string>;
 
-  constructor(name = 'millshelf') {
+  constructor(name = 'spinelist') {
     super(name);
     this.version(1).stores({ books: 'id, &isbn13, title, *authors, addedAt' });
   }

@@ -1,4 +1,4 @@
-# Millshelf (Boekenscanner) — ontwerp
+# SpineList (Boekenscanner) — ontwerp
 
 Datum: 2026-12-15. Status: concept, ter goedkeuring.
 Gemarkeerd met *(eigen keuze)*: beslissingen die niet expliciet door de eigenaar zijn genomen en dus nog gecorrigeerd kunnen worden.

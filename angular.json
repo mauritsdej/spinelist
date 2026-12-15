@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "millshelf": {
+    "spinelist": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -55,10 +55,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "millshelf:build:production"
+              "buildTarget": "spinelist:build:production"
             },
             "development": {
-              "buildTarget": "millshelf:build:development"
+              "buildTarget": "spinelist:build:development"
             }
           },
           "defaultConfiguration": "development"

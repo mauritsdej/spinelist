@@ -1,4 +1,4 @@
-# Millshelf (Boekenscanner)
+# SpineList (Boekenscanner)
 
 PWA die ISBN-barcodes van boeken scant en een lijst van mijn boekenkast bijhoudt.
 Ontwerp: `docs/superpowers/specs/2026-12-15-boekenscanner-design.md`
