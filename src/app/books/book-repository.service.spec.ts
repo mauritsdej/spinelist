@@ -1,4 +1,3 @@
-import 'fake-indexeddb/auto';
 import { TestBed } from '@angular/core/testing';
 import { BOOK_DB, BookDb } from './book-db';
 import { BookRepository, DuplicateIsbnError } from './book-repository.service';

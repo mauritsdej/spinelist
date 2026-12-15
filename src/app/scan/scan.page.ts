@@ -11,8 +11,8 @@ import { RouterLink } from '@angular/router';
 import { BookCard, CardStatus } from './book-card';
 import { BarcodeScannerService } from './barcode-scanner.service';
 import { ScanFilter } from './scan-filter';
-import { BookData, LookupResult } from '../lookup/book-data';
-import { BookLookupService } from '../lookup/book-lookup.service';
+import { ScanFlowService, ScanOutcome } from './scan-flow.service';
+import { BookData } from '../lookup/book-data';
 import { normalizeIsbn } from '../isbn/isbn';
 
 interface CardState {
@@ -24,15 +24,10 @@ interface CardState {
 /** unsupported: geen BarcodeDetector; denied: camera geweigerd/mislukt; paused: gestopt na een scan. */
 type CameraState = 'starting' | 'active' | 'paused' | 'unsupported' | 'denied';
 
-function cardFromLookup(isbn13: string, result: LookupResult): CardState {
-  switch (result.status) {
-    case 'found':
-      return { status: 'found', isbn13, data: result.data };
-    case 'notFound':
-      return { status: 'incomplete', isbn13, data: null };
-    case 'unavailable':
-      return { status: 'unavailable', isbn13, data: null };
-  }
+function cardFromOutcome(outcome: ScanOutcome): CardState {
+  const book = outcome.book;
+  const data = book && book.source !== 'onvolledig' ? book : null;
+  return { status: outcome.status, isbn13: outcome.isbn13, data };
 }
 
 @Component({
@@ -42,7 +37,7 @@ function cardFromLookup(isbn13: string, result: LookupResult): CardState {
   styleUrl: './scan.page.css',
 })
 export class ScanPage implements AfterViewInit {
-  private readonly lookup = inject(BookLookupService);
+  private readonly flow = inject(ScanFlowService);
   private readonly scanner = inject(BarcodeScannerService);
   private readonly filter = new ScanFilter();
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
@@ -102,7 +97,6 @@ export class ScanPage implements AfterViewInit {
 
   private async process(isbn13: string): Promise<void> {
     this.card.set({ status: 'loading', isbn13, data: null });
-    const result = await this.lookup.lookup(isbn13);
-    this.card.set(cardFromLookup(isbn13, result));
+    this.card.set(cardFromOutcome(await this.flow.handleIsbn(isbn13)));
   }
 }

@@ -1,0 +1,42 @@
+<header class="top">
+  <h1>SpineList</h1>
+  <span class="count muted">{{ count() }} {{ count() === 1 ? 'boek' : 'boeken' }}</span>
+</header>
+
+<input
+  type="search"
+  placeholder="Zoek op titel, auteur of ISBN"
+  aria-label="Zoeken"
+  [value]="query()"
+  (input)="query.set($any($event.target).value)"
+/>
+
+@if (count() === 0) {
+  <p class="message empty">Nog geen boeken. Tik op <strong>Scannen</strong> om te beginnen.</p>
+} @else if (visible().length === 0) {
+  <p class="muted empty">Geen boeken gevonden.</p>
+}
+
+<ul class="books">
+  @for (book of visible(); track book.id) {
+    <li>
+      <a [routerLink]="['/boek', book.id]">
+        @if (book.coverUrl) {
+          <img [src]="book.coverUrl" alt="" loading="lazy" width="40" />
+        } @else {
+          <span class="cover-placeholder" aria-hidden="true">📖</span>
+        }
+        <span class="text">
+          @if (book.source === 'onvolledig') {
+            <span class="title">{{ book.isbn13 }} <span class="badge">onvolledig</span></span>
+          } @else {
+            <span class="title">{{ book.title }}</span>
+            <span class="authors muted">{{ book.authors.join(', ') }}</span>
+          }
+        </span>
+      </a>
+    </li>
+  }
+</ul>
+
+<a class="button primary scan-button" routerLink="/scan">Scannen</a>

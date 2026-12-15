@@ -1,0 +1,48 @@
+<header class="top">
+  <a routerLink="/" class="back" aria-label="Terug">←</a>
+  <h1>Boek</h1>
+</header>
+
+@if (book(); as b) {
+  <section class="detail">
+    @if (b.coverUrl) {
+      <img [src]="b.coverUrl" alt="" width="120" />
+    }
+    <div>
+      @if (b.source === 'onvolledig') {
+        <p class="message">Dit boek is niet gevonden bij het opzoeken. Vul het later aan.</p>
+      } @else {
+        <h2>{{ b.title }}</h2>
+        @if (b.subtitle) {
+          <p class="subtitle">{{ b.subtitle }}</p>
+        }
+      }
+      <dl>
+        @if (b.authors.length) {
+          <dt>Auteur(s)</dt>
+          <dd>{{ b.authors.join(', ') }}</dd>
+        }
+        @if (b.publisher) {
+          <dt>Uitgever</dt>
+          <dd>{{ b.publisher }}</dd>
+        }
+        @if (b.publishedYear) {
+          <dt>Jaar</dt>
+          <dd>{{ b.publishedYear }}</dd>
+        }
+        @if (b.isbn13) {
+          <dt>ISBN</dt>
+          <dd>{{ b.isbn13 }}</dd>
+        }
+        <dt>Toegevoegd</dt>
+        <dd>{{ b.addedAt.slice(0, 10) }}</dd>
+      </dl>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="button danger" (click)="remove()">Verwijderen</button>
+  </div>
+} @else if (loaded()) {
+  <p class="message error">Boek niet gevonden.</p>
+}

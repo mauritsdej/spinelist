@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ScanPage } from './scan.page';
 import { BarcodeScannerService } from './barcode-scanner.service';
-import { BookLookupService } from '../lookup/book-lookup.service';
+import { ScanFlowService } from './scan-flow.service';
 
 describe('ScanPage (camera)', () => {
   let onCode: ((raw: string) => void) | null;
@@ -32,11 +32,15 @@ describe('ScanPage (camera)', () => {
           },
         },
         {
-          provide: BookLookupService,
+          provide: ScanFlowService,
           useValue: {
-            lookup: async (isbn: string) => {
+            handleIsbn: async (isbn: string) => {
               lookupCalls.push(isbn);
-              return { status: 'found', data: { title: 'Gescand boek', authors: [] }, source: 'beide' };
+              return {
+                status: 'added',
+                isbn13: isbn,
+                book: { id: '1', isbn13: isbn, title: 'Gescand boek', authors: [], source: 'beide', addedAt: '', updatedAt: '' },
+              };
             },
           },
         },

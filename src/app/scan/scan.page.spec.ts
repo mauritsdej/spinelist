@@ -1,16 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ScanPage } from './scan.page';
-import { BookLookupService } from '../lookup/book-lookup.service';
-import { LookupResult } from '../lookup/book-data';
 import { BarcodeScannerService } from './barcode-scanner.service';
+import { ScanFlowService, ScanOutcome } from './scan-flow.service';
 
 describe('ScanPage (handmatige invoer)', () => {
-  let lookupCalls: string[];
-  let result: LookupResult;
+  let handled: string[];
+  let outcome: ScanOutcome;
 
   async function setup() {
-    lookupCalls = [];
+    handled = [];
     TestBed.configureTestingModule({
       imports: [ScanPage],
       providers: [
@@ -20,11 +19,11 @@ describe('ScanPage (handmatige invoer)', () => {
           useValue: { isSupported: async () => false, start: async () => {}, stop: () => {} },
         },
         {
-          provide: BookLookupService,
+          provide: ScanFlowService,
           useValue: {
-            lookup: async (isbn: string) => {
-              lookupCalls.push(isbn);
-              return result;
+            handleIsbn: async (isbn: string) => {
+              handled.push(isbn);
+              return outcome;
             },
           },
         },
@@ -46,25 +45,51 @@ describe('ScanPage (handmatige invoer)', () => {
     return el;
   }
 
-  it('meldt een ongeldig ISBN zonder op te zoeken', async () => {
+  it('meldt een ongeldig ISBN zonder te verwerken', async () => {
     const fixture = await setup();
     const el = await submit(fixture, '123');
     expect(el.textContent).toContain('Geen geldig ISBN');
-    expect(lookupCalls).toEqual([]);
+    expect(handled).toEqual([]);
   });
 
-  it('zoekt een geldig ISBN op en toont het boek', async () => {
-    result = { status: 'found', data: { title: 'De avonden', authors: ['Gerard Reve'] }, source: 'beide' };
+  it('verwerkt een geldig ISBN en toont "Toegevoegd" met het boek', async () => {
+    outcome = {
+      status: 'added',
+      isbn13: '9789023466796',
+      book: {
+        id: '1',
+        isbn13: '9789023466796',
+        title: 'De avonden',
+        authors: ['Gerard Reve'],
+        source: 'beide',
+        addedAt: '',
+        updatedAt: '',
+      },
+    };
     const fixture = await setup();
     const el = await submit(fixture, '978-90-234-6679-6');
-    expect(lookupCalls).toEqual(['9789023466796']);
+    expect(handled).toEqual(['9789023466796']);
+    expect(el.textContent).toContain('Toegevoegd');
     expect(el.textContent).toContain('De avonden');
   });
 
-  it('toont "Geen verbinding" als opzoeken niet lukt', async () => {
-    result = { status: 'unavailable' };
+  it('toont "Staat al in je kast" bij een dubbel boek', async () => {
+    outcome = { status: 'duplicate', isbn13: '9789023466796' };
     const fixture = await setup();
-    const el = await submit(fixture, '9789023466796');
-    expect(el.textContent).toContain('Geen verbinding');
+    expect((await submit(fixture, '9789023466796')).textContent).toContain('Staat al in je kast');
+  });
+
+  it('toont "Niet gevonden — later aanvullen" bij een onvolledig boek', async () => {
+    outcome = { status: 'incomplete', isbn13: '9789023466796' };
+    const fixture = await setup();
+    expect((await submit(fixture, '9789023466796')).textContent).toContain(
+      'Niet gevonden — later aanvullen',
+    );
+  });
+
+  it('toont "Geen verbinding" als opzoeken niet lukt', async () => {
+    outcome = { status: 'unavailable', isbn13: '9789023466796' };
+    const fixture = await setup();
+    expect((await submit(fixture, '9789023466796')).textContent).toContain('Geen verbinding');
   });
 });
