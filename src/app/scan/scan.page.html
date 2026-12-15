@@ -3,6 +3,23 @@
   <h1>Scannen</h1>
 </header>
 
+<div class="camera" [hidden]="camera() !== 'active' && camera() !== 'starting'">
+  <video #video playsinline muted></video>
+  <div class="aim" aria-hidden="true"></div>
+</div>
+
+@switch (camera()) {
+  @case ('unsupported') {
+    <p class="message">Scannen kan niet in deze browser — voer het ISBN in.</p>
+  }
+  @case ('denied') {
+    <p class="message error">Geen toegang tot de camera. Sta cameragebruik toe of voer het ISBN in.</p>
+  }
+  @case ('paused') {
+    <button type="button" class="button primary next" (click)="startCamera()">Volgende scan</button>
+  }
+}
+
 @if (card(); as c) {
   <app-book-card [status]="c.status" [isbn13]="c.isbn13" [data]="c.data" />
 }

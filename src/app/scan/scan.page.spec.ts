@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { ScanPage } from './scan.page';
 import { BookLookupService } from '../lookup/book-lookup.service';
 import { LookupResult } from '../lookup/book-data';
+import { BarcodeScannerService } from './barcode-scanner.service';
 
 describe('ScanPage (handmatige invoer)', () => {
   let lookupCalls: string[];
@@ -14,6 +15,10 @@ describe('ScanPage (handmatige invoer)', () => {
       imports: [ScanPage],
       providers: [
         provideRouter([]),
+        {
+          provide: BarcodeScannerService,
+          useValue: { isSupported: async () => false, start: async () => {}, stop: () => {} },
+        },
         {
           provide: BookLookupService,
           useValue: {
