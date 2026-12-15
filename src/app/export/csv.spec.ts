@@ -26,7 +26,7 @@ describe('booksToCsv', () => {
         publishedYear: 1947,
       }),
     ]);
-    expect(csv).toBe(HEADER + '9789023466796;De avonden;Gerard Reve, X;De Bezige Bij;1947;2026-12-15\r\n');
+    expect(csv).toBe(HEADER + '"=""9789023466796""";De avonden;Gerard Reve, X;De Bezige Bij;1947;2026-12-15\r\n');
   });
 
   it('laat ontbrekende velden leeg', () => {

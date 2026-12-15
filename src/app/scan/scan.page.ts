@@ -72,6 +72,11 @@ export class ScanPage implements AfterViewInit {
     this.camera.set('starting');
     try {
       await this.scanner.start(this.video().nativeElement, (raw) => this.onCode(raw));
+      if (this.destroyed) {
+        // Pagina verlaten terwijl de camera nog opstartte: alsnog uitzetten.
+        this.scanner.stop();
+        return;
+      }
       this.camera.set('active');
     } catch {
       this.scanner.stop();
@@ -103,6 +108,7 @@ export class ScanPage implements AfterViewInit {
   protected async submitIsbn(event: Event): Promise<void> {
     event.preventDefault();
     const raw = this.isbnInput().trim();
+    if (raw === '') return;
     const isbn13 = normalizeIsbn(raw);
     if (!isbn13) {
       this.card.set({ status: 'invalid', isbn13: raw, data: null });

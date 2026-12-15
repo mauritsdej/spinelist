@@ -16,7 +16,7 @@ describe('ScanPage (camera, doorlopend)', () => {
   let maxActive: number;
   let gate: Promise<void>;
 
-  async function setup(opts: { supported: boolean; startError?: Error }) {
+  async function setup(opts: { supported: boolean; startError?: Error; startGate?: Promise<void> }) {
     onCode = null;
     startCalls = 0;
     stopCalls = 0;
@@ -34,6 +34,7 @@ describe('ScanPage (camera, doorlopend)', () => {
             isSupported: async () => opts.supported,
             start: async (_video: HTMLVideoElement, cb: (raw: string) => void) => {
               startCalls++;
+              if (opts.startGate) await opts.startGate;
               if (opts.startError) throw opts.startError;
               onCode = cb;
             },
@@ -128,5 +129,17 @@ describe('ScanPage (camera, doorlopend)', () => {
     const fixture = await setup({ supported: true });
     fixture.destroy();
     expect(stopCalls).toBeGreaterThan(0);
+  });
+
+  it('stopt de camera als de pagina verlaten wordt terwijl hij nog opstart (review #2)', async () => {
+    let release!: () => void;
+    const fixture = await setup({ supported: true, startGate: new Promise<void>((r) => (release = r)) });
+    expect(startCalls).toBe(1);
+    fixture.destroy();
+    const stopsAtDestroy = stopCalls;
+    release();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(stopCalls).toBeGreaterThan(stopsAtDestroy);
   });
 });

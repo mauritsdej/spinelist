@@ -28,10 +28,14 @@ describe('vibrateFor', () => {
     expect(calls).toEqual([[80, 60, 80]]);
   });
 
-  it('trilt niet bij andere uitkomsten', () => {
+  it('trilt lang bij een onvolledig (wel opgeslagen) boek', () => {
     vibrateFor('incomplete');
+    expect(calls).toEqual([300]);
+  });
+
+  it('trilt drie keer als opzoeken niet lukte', () => {
     vibrateFor('unavailable');
-    expect(calls).toEqual([]);
+    expect(calls).toEqual([[150, 80, 150, 80, 150]]);
   });
 
   it('doet niets zonder vibrate-ondersteuning', () => {

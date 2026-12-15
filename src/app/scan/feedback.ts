@@ -1,8 +1,17 @@
 import { ScanOutcome } from './scan-flow.service';
 
-/** Trilfeedback na een scan: kort bij toegevoegd, dubbel bij "staat al in je kast". */
+const PATTERNS: Record<ScanOutcome['status'], number | number[]> = {
+  added: 100,
+  duplicate: [80, 60, 80],
+  incomplete: 300,
+  unavailable: [150, 80, 150, 80, 150],
+};
+
+/**
+ * Trilfeedback na een scan, zodat je zonder op het scherm te kijken een plank kunt scannen:
+ * kort = toegevoegd, dubbel = staat al in je kast, lang = onvolledig opgeslagen, drie keer = mislukt.
+ */
 export function vibrateFor(status: ScanOutcome['status']): void {
   if (typeof navigator.vibrate !== 'function') return;
-  if (status === 'added') navigator.vibrate(100);
-  else if (status === 'duplicate') navigator.vibrate([80, 60, 80]);
+  navigator.vibrate(PATTERNS[status]);
 }

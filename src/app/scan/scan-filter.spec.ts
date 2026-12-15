@@ -45,4 +45,13 @@ describe('ScanFilter', () => {
     expect(f.accept(A, 4000)).toBeNull();
     expect(f.accept(A, 7000)).toBe(A);
   });
+
+  it('twee boeken tegelijk in beeld geven elk maar één keer een scan (review #1)', () => {
+    const f = new ScanFilter();
+    expect(f.accept(A, 0)).toBe(A);
+    expect(f.accept(B, 1)).toBe(B);
+    expect(f.accept(A, 250)).toBeNull();
+    expect(f.accept(B, 251)).toBeNull();
+    expect(f.accept(A, 500)).toBeNull();
+  });
 });

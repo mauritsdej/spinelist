@@ -10,7 +10,8 @@ function field(value: string): string {
 export function booksToCsv(books: Book[]): string {
   const rows = books.map((book) =>
     [
-      book.isbn13 ?? '',
+      // ="…" zodat Excel de ISBN als tekst toont in plaats van als 9,78902E+12.
+      book.isbn13 ? `="${book.isbn13}"` : '',
       book.title,
       book.authors.join(', '),
       book.publisher ?? '',

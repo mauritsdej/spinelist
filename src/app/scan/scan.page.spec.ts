@@ -52,6 +52,14 @@ describe('ScanPage (handmatige invoer)', () => {
     expect(handled).toEqual([]);
   });
 
+  it('negeert een lege invoer, zoals bij dubbel tikken (review #3)', async () => {
+    const fixture = await setup();
+    const el = await submit(fixture, '  ');
+    expect(el.textContent).not.toContain('Geen geldig ISBN');
+    expect(el.querySelector('app-book-card')).toBeNull();
+    expect(handled).toEqual([]);
+  });
+
   it('verwerkt een geldig ISBN en toont "Toegevoegd" met het boek', async () => {
     outcome = {
       status: 'added',
