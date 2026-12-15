@@ -1,0 +1,25 @@
+<header class="top">
+  <a routerLink="/" class="back" aria-label="Terug">←</a>
+  <h1>Scannen</h1>
+</header>
+
+@if (card(); as c) {
+  <app-book-card [status]="c.status" [isbn13]="c.isbn13" [data]="c.data" />
+}
+
+<form class="manual" (submit)="submitIsbn($event)">
+  <label for="isbn">ISBN invoeren</label>
+  <div class="row">
+    <input
+      id="isbn"
+      name="isbn"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="978…"
+      [value]="isbnInput()"
+      (input)="isbnInput.set($any($event.target).value)"
+    />
+    <button class="button primary" type="submit">Opzoeken</button>
+  </div>
+</form>
