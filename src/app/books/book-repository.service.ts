@@ -4,6 +4,7 @@ import { liveQuery } from 'dexie';
 import { from } from 'rxjs';
 import { Book, BookDraft } from './book';
 import { BOOK_DB } from './book-db';
+import { whileVisible } from './while-visible';
 
 export class DuplicateIsbnError extends Error {
   constructor(readonly isbn13: string) {
@@ -26,9 +27,12 @@ export class BookRepository {
   private readonly db = inject(BOOK_DB);
   private persistRequested = false;
 
-  /** Alle boeken, live bijgewerkt, nieuwste eerst. */
+  /**
+   * Alle boeken, live bijgewerkt, nieuwste eerst. Alleen zolang het venster zichtbaar is: een
+   * verborgen tabblad raakt de database niet aan (zie whileVisible).
+   */
   readonly books: Signal<Book[]> = toSignal(
-    from(liveQuery(() => this.db.books.orderBy('addedAt').reverse().toArray())),
+    whileVisible(() => from(liveQuery(() => this.db.books.orderBy('addedAt').reverse().toArray()))),
     { initialValue: [] },
   );
 
