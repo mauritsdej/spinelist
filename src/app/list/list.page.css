@@ -1,6 +1,6 @@
 .top {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
@@ -16,7 +16,7 @@
 }
 
 .books li + li {
-  border-top: 1px solid #e6dccf;
+  border-top: 1px solid #e3e5ea;
 }
 
 .books a {
@@ -87,4 +87,22 @@
   display: flex;
   gap: 1.5rem;
   margin: 1rem 0 6rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+}
+
+.brand .word {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+.brand .accent {
+  color: var(--brand-text);
 }

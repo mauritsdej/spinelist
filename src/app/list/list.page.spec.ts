@@ -68,6 +68,14 @@ describe('ListPage', () => {
     expect(hrefs).toContain('/instellingen');
   });
 
+  it('toont het logo en de naam SpineList in de kop', async () => {
+    const fixture = await setup([]);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1 img')?.getAttribute('src')).toBe('icons/logo.svg');
+    expect(el.querySelector('h1')?.textContent?.replace(/\s/g, '')).toBe('spinelist');
+    expect(el.querySelector('h1')?.getAttribute('aria-label')).toBe('SpineList');
+  });
+
   it('toont een lege-lijstmelding zonder boeken', async () => {
     const fixture = await setup([]);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nog geen boeken');

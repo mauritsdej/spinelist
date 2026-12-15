@@ -1,9 +1,11 @@
 :root {
-  --bg: #faf7f2;
-  --fg: #2b2118;
-  --muted: #7a6a5c;
-  --accent: #6b4226;
-  --accent-soft: #efe4d8;
+  --bg: #f7f7f5;
+  --fg: #172033;
+  --muted: #5b6275;
+  --accent: #172033;
+  --accent-soft: #e8ebf1;
+  --brand: #e8833a;
+  --brand-text: #c8641f;
   --ok: #2e7d32;
   --warn: #b26a00;
   --error: #c62828;
@@ -37,7 +39,7 @@ h1 {
 }
 
 a {
-  color: var(--accent);
+  color: #3a4256;
 }
 
 input,
@@ -53,7 +55,7 @@ input[type='number'],
 textarea {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #cdbfb1;
+  border: 1px solid #c9cdd6;
   border-radius: var(--radius);
   background: #fff;
 }
